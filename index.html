@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Burger Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="wrap">
+<header class="hero"><h1>Burger Log</h1><p>Every burger I've eaten, scored on the bun, the patty, the toppings and the sauce.</p></header>
+<div class="tools" role="group" aria-label="Sort reviews"><button data-s="date" aria-pressed="true">Newest</button><button data-s="score" aria-pressed="false">Top rated</button><span id="count"></span></div>
+<main id="list"></main>
+<footer id="foot">&copy; Burger Log</footer>
+</div>
+<script src="card.js"></script>
+<script>
+let data=[],mode="date";
+const draw=()=>{
+  const s=[...data].sort((a,b)=>mode==="score"?b.score-a.score:String(b.date).localeCompare(a.date));
+  document.getElementById("list").innerHTML=s.map(row).join("")||'<p class="empty">No reviews yet.</p>';
+  document.getElementById("count").textContent=data.length+(data.length===1?" review":" reviews");
+};
+document.querySelectorAll(".tools button").forEach(b=>b.onclick=()=>{mode=b.dataset.s;document.querySelectorAll(".tools button").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()});
+fetch("reviews.json?t="+Date.now()).then(r=>r.json()).then(j=>{data=j;draw()}).catch(()=>{document.getElementById("list").innerHTML='<p class="empty">Reviews couldn\'t load.</p>'});
+document.getElementById("foot").addEventListener("click",e=>{if(e.detail===3)location.href="admin.html"});
+</script></body></html>

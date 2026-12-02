@@ -1,0 +1,4 @@
+[
+  {"id":"a2","name":"Sample: The Double Smash","place":"Example Burger Co.","city":"Melbourne","date":"2026-11-20","price":"$16","score":8.6,"bun":8,"patty":9,"toppings":7,"sauce":8,"verdict":"This is a sample review. Delete it from the admin page once you've added your own."},
+  {"id":"a1","name":"Sample: The Classic","place":"Another Example Joint","city":"Melbourne","date":"2026-10-12","price":"$13","score":6.4,"bun":6,"patty":7,"toppings":5,"sauce":6,"verdict":"A second sample so you can see how sorting works."}
+]

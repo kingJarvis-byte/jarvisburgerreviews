@@ -1,0 +1,69 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Familjen+Grotesk:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.ad{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:44px;padding:8px 0 80px;align-items:start}
+form,.set{display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600}
+input,textarea{font:inherit;font-weight:400;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--cream);color:var(--ink)}
+input[type=range]{padding:0;accent-color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.go{font:inherit;font-size:20px;background:var(--ink);color:var(--paper);border:0;border-radius:99px;padding:14px 24px;cursor:pointer}
+.pv{position:sticky;top:20px}.pv .row{grid-template-columns:130px 1fr;gap:18px;border-top:2px dashed rgba(43,26,16,.35)}
+.pv .side{grid-column:1/-1;display:flex;gap:20px;align-items:flex-end}.pv .stack{width:90px}
+details{margin:0 0 28px;border:2px solid var(--ink);border-radius:12px;padding:12px 16px}summary{cursor:pointer;font-weight:600}
+details .set{margin-top:14px}
+#all{list-style:none;padding:0;margin-top:12px}#all li{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px dashed var(--soft)}
+#all button,.set button{font:inherit;border:2px solid var(--ink);background:none;border-radius:99px;padding:2px 12px;cursor:pointer;color:var(--ink)}
+#say{min-height:1.6em;font-weight:600}
+@media(max-width:820px){.ad{grid-template-columns:1fr}.pv{position:static}}
+</style></head><body><div class="wrap">
+<header class="hero" style="padding-bottom:20px"><h2 style="font-size:56px">New review</h2></header>
+<details id="setup"><summary>GitHub connection</summary><div class="set">
+<label>Repository<input id="repo" placeholder="yourname/burger-site"></label>
+<label>Branch<input id="branch" value="main"></label>
+<label>Access token<input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></label>
+<button id="saveCfg" type="button">Save connection</button></div></details>
+<div class="ad">
+<form id="f">
+<label>Burger name<input name="name" required></label>
+<div class="two"><label>Restaurant<input name="place" required></label><label>Suburb or city<input name="city"></label></div>
+<div class="two"><label>Date<input name="date" type="date"></label><label>Price<input name="price" placeholder="$16"></label></div>
+<label>Photo<input name="photo" type="file" accept="image/*"></label>
+<label>Verdict<textarea name="verdict" rows="4"></textarea></label>
+<label>Overall <output data-for="score"></output><input name="score" type="range" min="0" max="10" step="0.1" value="7"></label>
+<label>Bun <output data-for="bun"></output><input name="bun" type="range" min="0" max="10" step="1" value="7"></label>
+<label>Patty <output data-for="patty"></output><input name="patty" type="range" min="0" max="10" step="1" value="7"></label>
+<label>Toppings <output data-for="toppings"></output><input name="toppings" type="range" min="0" max="10" step="1" value="7"></label>
+<label>Sauce <output data-for="sauce"></output><input name="sauce" type="range" min="0" max="10" step="1" value="7"></label>
+<button class="go" type="submit">Publish review</button><p id="say" role="status"></p>
+</form>
+<div class="pv"><div id="pv"></div><h3 style="font-size:26px;margin-top:40px">Published reviews</h3><ul id="all"></ul></div>
+</div></div>
+<script src="card.js"></script>
+<script>
+const $=s=>document.querySelector(s),say=t=>$("#say").textContent=t,f=$("#f");
+let cfg=JSON.parse(localStorage.getItem("burgercfg")||"{}"),file=null;
+if(cfg.token){$("#repo").value=cfg.repo;$("#branch").value=cfg.branch}else $("#setup").open=true;
+$("#saveCfg").onclick=()=>{cfg={repo:$("#repo").value.trim(),branch:$("#branch").value.trim()||"main",token:$("#token").value.trim()||cfg.token};localStorage.setItem("burgercfg",JSON.stringify(cfg));$("#token").value="";say("Connection saved in this browser.");$("#setup").open=false;refresh()};
+const read=()=>{const d=Object.fromEntries(new FormData(f));delete d.photo;for(const k of["score","bun","patty","toppings","sauce"])d[k]=+d[k];return d};
+const draw=()=>{f.querySelectorAll("output").forEach(o=>o.value=f[o.dataset.for].value);const d=read();d.name=d.name||"Burger name";if(file)d.photo=URL.createObjectURL(file);$("#pv").innerHTML=row(d)};
+const init=()=>{f.reset();f.date.value=new Date().toISOString().slice(0,10);file=null;draw()};
+f.oninput=draw;f.photo.onchange=()=>{file=f.photo.files[0]||null;draw()};
+const gh=(p,o={})=>fetch(`https://api.github.com/repos/${cfg.repo}/contents/${p}`+(o.method?"":`?ref=${cfg.branch}&t=${Date.now()}`),{...o,headers:{Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json"}}).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.message);return j});
+const enc=s=>btoa(unescape(encodeURIComponent(s))),dec=s=>decodeURIComponent(escape(atob(s.replace(/\n/g,""))));
+const load=async()=>{const j=await gh("reviews.json");return{sha:j.sha,items:JSON.parse(dec(j.content))}};
+const save=(items,sha,msg)=>gh("reviews.json",{method:"PUT",body:JSON.stringify({message:msg,branch:cfg.branch,sha,content:enc(JSON.stringify(items,null,2))})});
+const shrink=fl=>new Promise(res=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1200/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*s;c.height=im.height*s;c.getContext("2d").drawImage(im,0,0,c.width,c.height);res(c.toDataURL("image/jpeg",.82).split(",")[1])};im.src=URL.createObjectURL(fl)});
+f.onsubmit=async e=>{e.preventDefault();if(!cfg.token)return say("Add your GitHub connection first.");
+  const d=read();d.id=Date.now().toString(36);
+  try{say("Publishing...");
+    if(file){const p="images/"+d.id+".jpg";await gh(p,{method:"PUT",body:JSON.stringify({message:"Add photo: "+d.name,branch:cfg.branch,content:await shrink(file)})});d.photo=p}
+    const{sha,items}=await load();items.unshift(d);await save(items,sha,"Add review: "+d.name);
+    say("Published. The site updates in about a minute.");init();refresh();
+  }catch(err){say("Couldn't publish: "+err.message)}};
+async function refresh(){if(!cfg.token)return;try{const{items}=await load();$("#all").innerHTML=items.map(r=>`<li><span>${esc(r.name)}</span><button data-id="${esc(r.id)}">Delete</button></li>`).join("")||"<li>No reviews yet.</li>"}catch(e){say("Couldn't load reviews: "+e.message)}}
+$("#all").onclick=async e=>{const id=e.target.dataset.id;if(!id||!confirm("Delete this review?"))return;try{const{sha,items}=await load();await save(items.filter(r=>r.id!==id),sha,"Delete review");say("Deleted.");refresh()}catch(err){say("Couldn't delete: "+err.message)}};
+init();refresh();
+</script></body></html>
