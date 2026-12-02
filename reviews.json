@@ -1,16 +1,1 @@
-[
-  {
-    "id": "a1",
-    "name": "Sample: The Classic",
-    "place": "Another Example Joint",
-    "city": "Melbourne",
-    "date": "2026-10-12",
-    "price": "$13",
-    "score": 6.4,
-    "bun": 6,
-    "patty": 7,
-    "toppings": 5,
-    "sauce": 6,
-    "verdict": "A second sample so you can see how sorting works."
-  }
-]
+[]
