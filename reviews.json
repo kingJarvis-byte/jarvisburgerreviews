@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "name": "Pulled Beef Burger",
+    "place": "Cafe Palat",
+    "city": "Pakington St Geeklong",
+    "date": "2026-12-03",
+    "price": "$22",
+    "verdict": "A nice and tasty pulled pork burger that really sold me with the local street cafe and restaurant vibe the bun was mid but everything else delieverd (including the side of fries!) Overrall a OUTSTANDING 9.5",
+    "score": 9.5,
+    "bun": 3,
+    "patty": 9,
+    "toppings": 10,
+    "sauce": 9,
+    "id": "mx5lhqou",
+    "photo": "images/mx5lhqou.jpg"
+  }
+]
